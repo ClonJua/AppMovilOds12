@@ -1,24 +1,31 @@
 import 'package:flutter/material.dart';
-import 'controllers/habit_controller.dart';
+import 'package:vcard_scanner/services/notification_service.dart';
+import 'controllers/habit_controller.dart'; // importa tu HabitController
 import 'views/habit_list_view.dart';
+import 'controllers/habit_controller.dart' show NotificationService;
 
-void main() {
-  runApp(const EcoHabitsApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await NotificationService.init();
+
+  final controller = HabitController();
+  await controller.loadData(); // ✅ cargar antes de mostrar la UI
+  controller.scheduleAllNotifications(); // ✅ programar notificaciones con la data cargada
+
+  runApp(MyApp(controller: controller));
 }
 
-class EcoHabitsApp extends StatelessWidget {
-  const EcoHabitsApp({super.key});
+class MyApp extends StatelessWidget {
+  final HabitController controller;
+  const MyApp({super.key, required this.controller});
 
   @override
   Widget build(BuildContext context) {
-    final controller = HabitController();
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Eco Hábitos',
-      theme: ThemeData(
-        primarySwatch: Colors.green,
-      ),
       home: HabitListView(controller: controller),
     );
   }
 }
+
+
